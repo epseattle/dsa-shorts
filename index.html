@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <title>DSA Shorts — Pattern Quiz</title>
+  <meta name="description" content="Swipe through coding problems and name the data structure & algorithm. Learn why each pattern fits." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#07070d" />
+  <meta name="color-scheme" content="dark light" />
+
+  <!-- iOS home-screen install -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DSA Shorts" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+  <!-- favicons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- animated aurora background -->
+    <div class="bg" aria-hidden="true">
+      <span class="blob b1"></span><span class="blob b2"></span>
+      <span class="blob b3"></span><span class="blob b4"></span>
+    </div>
+
+    <!-- topbar: brand · streak · daily-goal ring · settings -->
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"></span> DSA Shorts</div>
+
+      <button class="streak" id="streakBtn" aria-label="Daily streak">
+        <span aria-hidden="true">🔥</span><b id="streakVal">0</b>
+      </button>
+
+      <button class="goal" id="goalBtn" aria-label="Daily goal progress">
+        <svg class="ring" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#818cf8" />
+              <stop offset="0.55" stop-color="#c084fc" />
+              <stop offset="1" stop-color="#e879f9" />
+            </linearGradient>
+          </defs>
+          <circle class="track" cx="22" cy="22" r="18" fill="none" stroke-width="4" />
+          <circle class="prog" id="goalRing" cx="22" cy="22" r="18" fill="none" stroke-width="4"
+                  stroke-dasharray="113.097" stroke-dashoffset="113.097" />
+        </svg>
+        <span class="goal-count" id="goalCount">0</span>
+      </button>
+
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙</button>
+    </header>
+
+    <!-- the swipeable feed (cards injected by app.js) -->
+    <main class="feed" id="feed" aria-label="Problem feed" tabindex="0"></main>
+
+    <!-- overlays -->
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="toast" id="toast" hidden></div>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- settings bottom sheet -->
+    <section class="sheet" id="sheet" hidden role="dialog" aria-label="Settings" aria-modal="true">
+      <div class="sheet-grip"></div>
+      <h2>Settings</h2>
+
+      <div class="field">
+        <label>Mode</label>
+        <div class="seg" data-group="mode">
+          <button data-val="active">Quiz</button>
+          <button data-val="single">Single-tap</button>
+          <button data-val="passive">Learn</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Difficulty</label>
+        <div class="seg" data-group="difficulty">
+          <button data-val="all">All</button>
+          <button data-val="Easy">Easy</button>
+          <button data-val="Medium">Medium</button>
+          <button data-val="Hard">Hard</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Theme</label>
+        <div class="seg" data-group="theme">
+          <button data-val="auto">Auto</button>
+          <button data-val="dark">Dark</button>
+          <button data-val="light">Light</button>
+        </div>
+      </div>
+
+      <div class="field row">
+        <label for="goalInput">Daily goal (cards)</label>
+        <input type="number" id="goalInput" min="5" max="200" step="5" value="20" />
+      </div>
+
+      <div class="field row">
+        <label for="reduceMotion">Reduce motion</label>
+        <span class="switch"><input type="checkbox" id="reduceMotion" /><span class="track"></span></span>
+      </div>
+
+      <div class="field row">
+        <label for="showTitles">Show problem titles</label>
+        <span class="switch"><input type="checkbox" id="showTitles" /><span class="track"></span></span>
+      </div>
+
+      <button class="btn" id="installBtn" hidden>⬇️ Install app</button>
+      <p class="ios-hint" id="iosHint" hidden>To install on iPhone: tap <b>Share ⬆️</b> in Safari, then <b>“Add to Home Screen.”</b></p>
+      <button class="btn ghost" id="resetBtn">Reset progress</button>
+    </section>
+
+    <!-- first-run coach -->
+    <div class="coach" id="coach" hidden>
+      <div class="coach-card">
+        <h2>Study like Shorts 👆</h2>
+        <ul class="coach-list">
+          <li><span class="ic">⬆️</span> <span><b>Swipe up</b> for the next problem</span></li>
+          <li><span class="ic">👇</span> <span><b>Tap the patterns</b> you think fit</span></li>
+          <li><span class="ic">💡</span> <span><b>Reveal</b> to learn <i>why</i> it fits</span></li>
+          <li><span class="ic">🔥</span> <span>Build a <b>streak</b> &amp; hit your daily goal</span></li>
+        </ul>
+        <button class="btn block" id="coachClose">Start studying</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

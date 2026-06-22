@@ -1,0 +1,20 @@
+{
+  "name": "DSA Shorts — Pattern Quiz",
+  "short_name": "DSA Shorts",
+  "description": "Swipe through coding problems and name the data structure & algorithm. A Shorts-style way to drill DSA patterns and learn why each fits.",
+  "start_url": ".",
+  "scope": ".",
+  "id": "dsa-shorts",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "portrait",
+  "background_color": "#07070d",
+  "theme_color": "#07070d",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
