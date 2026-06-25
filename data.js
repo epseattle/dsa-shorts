@@ -31,6 +31,7 @@ window.DSA_DATA = {
   cards: [
     {
       slug: "two-sum", title: "Two Sum", num: 1, difficulty: "Easy",
+      example: { input: 'nums = [2,7,11,15], target = 9', output: '[0, 1]', note: 'nums[0] + nums[1] = 9' },
       category: "Arrays & Hashing", patterns: ["Hash Map / Set"],
       paraphrase: "Given an array of integers and a target, return the indices of the two entries that add up to the target. Exactly one valid pair exists and you can't reuse an element.",
       signals: ["“return indices” → must keep original order", "“two numbers add up to target” → pair sum", "needs O(1) complement lookup"],
@@ -44,6 +45,7 @@ window.DSA_DATA = {
     },
     {
       slug: "contains-duplicate", title: "Contains Duplicate", num: 217, difficulty: "Easy",
+      example: { input: 'nums = [1,2,3,1]', output: 'true', note: '1 appears twice' },
       category: "Arrays & Hashing", patterns: ["Hash Map / Set"],
       paraphrase: "Return true if any value in the array appears at least twice, and false if every element is distinct.",
       signals: ["“appears at least twice” → detect repeats", "membership test while scanning", "distinct vs duplicate"],
@@ -54,6 +56,7 @@ window.DSA_DATA = {
     },
     {
       slug: "valid-anagram", title: "Valid Anagram", num: 242, difficulty: "Easy",
+      example: { input: 's = "anagram", t = "nagaram"', output: 'true', note: 'same letters, reordered' },
       category: "Arrays & Hashing", patterns: ["Hash Map / Set"],
       paraphrase: "Decide whether two strings are anagrams — i.e., one is a rearrangement of the other's letters.",
       signals: ["“anagram / rearrangement” → compare letter counts", "order doesn't matter, multiplicity does"],
@@ -64,6 +67,7 @@ window.DSA_DATA = {
     },
     {
       slug: "valid-palindrome", title: "Valid Palindrome", num: 125, difficulty: "Easy",
+      example: { input: 's = "A man, a plan, a canal: Panama"', output: 'true', note: 'reads the same backwards' },
       category: "Two Pointers", patterns: ["Two Pointers"],
       paraphrase: "Check whether a string reads the same forwards and backwards, considering only letters/digits and ignoring case.",
       signals: ["“palindrome” → compare from both ends", "in-place, O(1) space", "skip non-alphanumerics"],
@@ -74,6 +78,7 @@ window.DSA_DATA = {
     },
     {
       slug: "two-sum-ii-input-array-is-sorted", title: "Two Sum II", num: 167, difficulty: "Medium",
+      example: { input: 'numbers = [2,7,11,15], target = 9', output: '[1, 2]', note: '1-indexed positions' },
       category: "Two Pointers", patterns: ["Two Pointers"],
       paraphrase: "Given a sorted array, return the 1-indexed positions of two numbers that add up to a target. Use constant extra space.",
       signals: ["input is “sorted”", "“O(1) space” rules out a hash map", "pair summing to target"],
@@ -84,6 +89,7 @@ window.DSA_DATA = {
     },
     {
       slug: "3sum", title: "3Sum", num: 15, difficulty: "Medium",
+      example: { input: 'nums = [-1,0,1,2,-1,-4]', output: '[[-1,-1,2],[-1,0,1]]', note: 'unique triplets summing to 0' },
       category: "Two Pointers", patterns: ["Two Pointers"],
       paraphrase: "Find every unique triplet in an array that sums to zero.",
       signals: ["“triplets” summing to a value", "“no duplicate” triplets → sort + skip equals", "reduces to repeated two-sum"],
@@ -94,6 +100,7 @@ window.DSA_DATA = {
     },
     {
       slug: "longest-substring-without-repeating-characters", title: "Longest Substring Without Repeating Characters", num: 3, difficulty: "Medium",
+      example: { input: 's = "abcabcbb"', output: '3', note: 'the substring "abc"' },
       category: "Sliding Window", patterns: ["Sliding Window", "Hash Map / Set"],
       paraphrase: "Find the length of the longest contiguous block of a string that contains no repeated characters.",
       signals: ["“longest contiguous substring” → window", "“without repeating” → window validity rule"],
@@ -107,6 +114,7 @@ window.DSA_DATA = {
     },
     {
       slug: "best-time-to-buy-and-sell-stock", title: "Best Time to Buy and Sell Stock", num: 121, difficulty: "Easy",
+      example: { input: 'prices = [7,1,5,3,6,4]', output: '5', note: 'buy at 1, sell at 6' },
       category: "Sliding Window", patterns: ["Sliding Window"],
       paraphrase: "Given daily prices, find the maximum profit from a single buy followed by a later sell.",
       signals: ["“max profit”, buy before sell → order matters", "track the minimum so far"],
@@ -117,6 +125,7 @@ window.DSA_DATA = {
     },
     {
       slug: "valid-parentheses", title: "Valid Parentheses", num: 20, difficulty: "Easy",
+      example: { input: 's = "([{}])"', output: 'true', note: 'every bracket matched in order' },
       category: "Stack", patterns: ["Stack"],
       paraphrase: "Given a string of brackets ()[]{}, decide whether they're opened and closed correctly and in the right nesting order.",
       signals: ["“matching / balanced” brackets", "most-recent open must close first → LIFO", "nesting"],
@@ -127,6 +136,7 @@ window.DSA_DATA = {
     },
     {
       slug: "daily-temperatures", title: "Daily Temperatures", num: 739, difficulty: "Medium",
+      example: { input: 'temperatures = [73,74,75,71,69,72,76,73]', output: '[1,1,4,2,1,1,0,0]', note: 'days to wait for a warmer day' },
       category: "Stack", patterns: ["Monotonic Stack"],
       paraphrase: "For each day, report how many days until a warmer temperature (0 if it never gets warmer).",
       signals: ["“next greater” element", "“days until warmer”", "resolve earlier items when a bigger value arrives"],
@@ -137,6 +147,7 @@ window.DSA_DATA = {
     },
     {
       slug: "binary-search", title: "Binary Search", num: 704, difficulty: "Easy",
+      example: { input: 'nums = [-1,0,3,5,9,12], target = 9', output: '4', note: 'nums[4] == 9' },
       category: "Binary Search", patterns: ["Binary Search"],
       paraphrase: "Given a sorted array and a target, return its index or −1, in O(log n).",
       signals: ["input is “sorted”", "“O(log n)” required", "halve the search space each step"],
@@ -147,6 +158,7 @@ window.DSA_DATA = {
     },
     {
       slug: "koko-eating-bananas", title: "Koko Eating Bananas", num: 875, difficulty: "Medium",
+      example: { input: 'piles = [3,6,7,11], h = 8', output: '4', note: 'smallest speed to finish within 8 hours' },
       category: "Binary Search", patterns: ["Binary Search"],
       paraphrase: "Pick the smallest eating speed so all banana piles are finished within h hours.",
       signals: ["“minimum rate such that” a condition holds", "answer is monotonic (feasible above a threshold)", "search over the answer, not the array"],
@@ -157,6 +169,7 @@ window.DSA_DATA = {
     },
     {
       slug: "number-of-islands", title: "Number of Islands", num: 200, difficulty: "Medium",
+      example: { input: 'grid = [[1,1,0],[0,1,0],[0,0,1]]', output: '2', note: 'two separate land masses' },
       category: "Graphs", patterns: ["Graphs (DFS/BFS)"],
       paraphrase: "Count the islands in a grid of '1' (land) and '0' (water), where land connects horizontally and vertically.",
       signals: ["“count connected regions” in a grid", "flood the whole region from a cell", "mark visited"],
@@ -167,6 +180,7 @@ window.DSA_DATA = {
     },
     {
       slug: "course-schedule", title: "Course Schedule", num: 207, difficulty: "Medium",
+      example: { input: 'numCourses = 2, prerequisites = [[1,0]]', output: 'true', note: 'take 0, then 1' },
       category: "Graphs", patterns: ["Topological Sort", "Graphs (DFS/BFS)"],
       paraphrase: "Given courses and prerequisite pairs (to take a you must finish b first), decide whether you can finish all courses.",
       signals: ["“prerequisites / dependencies”", "“can you finish” = is it acyclic?", "directed edges"],
@@ -180,6 +194,7 @@ window.DSA_DATA = {
     },
     {
       slug: "climbing-stairs", title: "Climbing Stairs", num: 70, difficulty: "Easy",
+      example: { input: 'n = 3', output: '3', note: '1+1+1, 1+2, 2+1' },
       category: "1-D DP", patterns: ["Dynamic Programming"],
       paraphrase: "Count the distinct ways to climb n stairs taking 1 or 2 steps at a time.",
       signals: ["“how many ways” to reach n", "ways(n) = ways(n−1) + ways(n−2)", "overlapping subproblems"],
@@ -190,6 +205,7 @@ window.DSA_DATA = {
     },
     {
       slug: "coin-change", title: "Coin Change", num: 322, difficulty: "Medium",
+      example: { input: 'coins = [1,2,5], amount = 11', output: '3', note: '5 + 5 + 1' },
       category: "1-D DP", patterns: ["Dynamic Programming"],
       paraphrase: "Find the fewest coins needed to make a target amount given unlimited coins of each denomination; −1 if impossible.",
       signals: ["“fewest / minimum” to reach an amount", "unlimited reuse → unbounded knapsack", "build amounts 0..target"],
@@ -200,6 +216,7 @@ window.DSA_DATA = {
     },
     {
       slug: "invert-binary-tree", title: "Invert Binary Tree", num: 226, difficulty: "Easy",
+      example: { input: 'root = [4,2,7,1,3,6,9]', output: '[4,7,2,9,6,3,1]', note: 'left/right swapped everywhere' },
       category: "Trees", patterns: ["Trees (DFS)"],
       paraphrase: "Invert a binary tree so every left/right child pair is swapped (its mirror image).",
       signals: ["mirror / invert a tree", "do the same thing to every node", "recursion on children"],
@@ -210,6 +227,7 @@ window.DSA_DATA = {
     },
     {
       slug: "binary-tree-level-order-traversal", title: "Binary Tree Level Order Traversal", num: 102, difficulty: "Medium",
+      example: { input: 'root = [3,9,20,null,null,15,7]', output: '[[3],[9,20],[15,7]]', note: 'values grouped by depth' },
       category: "Trees", patterns: ["BFS"],
       paraphrase: "Return the node values grouped level by level, from top to bottom.",
       signals: ["“level by level / level order”", "process all nodes at one depth together", "queue"],
@@ -220,6 +238,7 @@ window.DSA_DATA = {
     },
     {
       slug: "merge-intervals", title: "Merge Intervals", num: 56, difficulty: "Medium",
+      example: { input: 'intervals = [[1,3],[2,6],[8,10]]', output: '[[1,6],[8,10]]', note: '[1,3] & [2,6] overlap' },
       category: "Intervals", patterns: ["Intervals"],
       paraphrase: "Merge all overlapping intervals in a list and return the non-overlapping result.",
       signals: ["“merge overlapping intervals”", "sort by start first", "extend current end on overlap"],
@@ -230,6 +249,7 @@ window.DSA_DATA = {
     },
     {
       slug: "single-number", title: "Single Number", num: 136, difficulty: "Easy",
+      example: { input: 'nums = [4,1,2,1,2]', output: '4', note: 'duplicates cancel via XOR' },
       category: "Bit Manipulation", patterns: ["Bit Manipulation"],
       paraphrase: "Every element appears twice except one. Find the single element using O(1) extra space.",
       signals: ["“every element twice except one”", "“O(1) space” rules out a set", "pairs should cancel"],

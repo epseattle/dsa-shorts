@@ -17,6 +17,8 @@ Built as an installable **PWA**: add it to your iPhone home screen and use it of
 - 🔥 **Gamified**: daily streak, daily-goal progress ring, XP & levels, combo bonuses, confetti.
 - 🧪 **Three modes**: Quiz (multi-select), Single-tap (instant), Learn (passive auto-reveal feed).
 - 🗂️ **Filters** by difficulty; **save** cards to a review deck; **spaced repetition** scheduler.
+- 🔀 **Smart or Shuffle** order; **↺ Try again** to re-attempt a revealed card (no double-count).
+- 🔎 **Show example** (input → output) toggle per card, with a "show example by default" setting.
 - 🎨 **Liquid-glass UI** — animated aurora background, frosted panels, SF-Pro typography, dark/light.
 - ♿ Reduce-motion support, high-contrast text, keyboard shortcuts, ARIA labels.
 - 🔌 **Offline** via service worker; installs to the home screen on iOS/Android/desktop.
@@ -32,7 +34,7 @@ python3 -m http.server 8000
 
 (For a quick look without the SW you can also just open `index.html` in a browser.)
 
-Keyboard: `↑/↓` or `k/j` navigate · `1–9` toggle a pattern · `Enter` reveal/next · `s` save.
+Keyboard: `↑/↓` or `k/j` navigate · `1–9` toggle a pattern · `Enter` reveal/next · `e` example · `r` try again · `s` save.
 
 ## Deploy free
 
@@ -66,6 +68,7 @@ All content lives in [`data.js`](data.js) as plain objects — no build step. Ea
   category: "Arrays & Hashing",
   patterns: ["Hash Map / Set"],          // correct answer(s); must exist in patternPool
   paraphrase: "…your own wording…",       // do NOT paste LeetCode's text
+  example: { input: "nums = [2,7,11,15], target = 9", output: "[0, 1]", note: "…optional…" },
   signals: ["…phrases that hint the pattern…"],
   whyTagsFit: { "Hash Map / Set": "…why this pattern applies…" },
   whyNot: { "Two Pointers": "…why a common guess is wrong…" },  // optional

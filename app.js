@@ -47,9 +47,9 @@
       stats: { xp: 0, level: 1, streak: 0, dayDate: null, dayCount: 0,
                combo: 0, totalAnswered: 0, goalDoneDate: null },
       settings: {
-        mode: "active", difficulty: "all", theme: "auto",
+        mode: "active", difficulty: "all", order: "smart", theme: "auto",
         reduceMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-        showTitles: false, goal: 20
+        showTitles: false, showExample: false, goal: 20
       },
       coachSeen: false
     };
@@ -120,7 +120,8 @@
     var recent = history.slice(history.length - avoid);
     var cand = list.filter(function (c) { return recent.indexOf(c.slug) < 0; });
     if (!cand.length) cand = list;
-    var total = 0, weights = cand.map(function (c) { var w = weightFor(c) * (0.6 + Math.random() * 0.8); total += w; return w; });
+    var shuffleMode = state.settings.order === "shuffle";
+    var total = 0, weights = cand.map(function (c) { var w = shuffleMode ? 1 : weightFor(c) * (0.6 + Math.random() * 0.8); total += w; return w; });
     var r = Math.random() * total, acc = 0, chosen = cand[0];
     for (var i = 0; i < cand.length; i++) { acc += weights[i]; if (r <= acc) { chosen = cand[i]; break; } }
     history.push(chosen.slug);
@@ -153,7 +154,7 @@
     var art = el("article", "card");
     art.dataset.diff = card.difficulty;
     art.dataset.slug = card.slug;
-    art._card = card; art._selected = {}; art._revealed = false;
+    art._card = card; art._selected = {}; art._revealed = false; art._counted = false;
 
     art.appendChild(el("div", "card-glow"));
 
@@ -169,6 +170,7 @@
       prompt.appendChild(el("span", "title-reveal", card.title + " · #" + card.num));
     }
     pw.appendChild(prompt);
+    if (card.example) pw.appendChild(buildExample(card));
     art.appendChild(pw);
 
     var ans = el("div", "answer");
@@ -212,6 +214,12 @@
         grade.appendChild(b);
       });
     ans.appendChild(grade);
+
+    var retry = el("button", "btn ghost block retry-btn", "↺ Try again");
+    retry.type = "button"; retry.hidden = true;
+    retry.addEventListener("click", function () { resetCard(art); });
+    ans.appendChild(retry);
+
     art.appendChild(ans);
 
     var hint = el("div", "swipe-hint");
@@ -240,6 +248,33 @@
     b.appendChild(document.createTextNode(icon));
     b.appendChild(el("span", null, label));
     return b;
+  }
+
+  function buildExample(card) {
+    var ex = card.example, open = !!state.settings.showExample;
+    var wrap = el("div", "example-wrap");
+    var btn = el("button", "example-toggle");
+    btn.type = "button";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.textContent = open ? "− Hide example" : "＋ Show example";
+    var box = el("div", "example"); box.hidden = !open;
+    function row(k, v) {
+      var r = el("div", "ex-row");
+      r.appendChild(el("span", "ex-k", k));
+      r.appendChild(el("code", "ex-v", v));
+      return r;
+    }
+    if (ex.input) box.appendChild(row("Input", ex.input));
+    if (ex.output) box.appendChild(row("Output", ex.output));
+    if (ex.note) box.appendChild(el("div", "ex-note", "↳ " + ex.note));
+    btn.addEventListener("click", function () {
+      var nowOpen = box.hidden;
+      box.hidden = !nowOpen;
+      btn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+      btn.textContent = nowOpen ? "− Hide example" : "＋ Show example";
+    });
+    wrap.appendChild(btn); wrap.appendChild(box);
+    return wrap;
   }
 
   /* ------------------------------------------------------------- interactions */
@@ -286,12 +321,30 @@
     art.querySelector(".reveal").hidden = false;
     var rb = art.querySelector(".reveal-btn"); if (rb) rb.hidden = true;
     art.querySelector(".grade").hidden = false;
+    var retryBtn = art.querySelector(".retry-btn"); if (retryBtn) retryBtn.hidden = false;
     art.classList.add("revealed");
 
-    registerAnswer(card, art._selected, correct);
+    if (!art._counted) { art._counted = true; registerAnswer(card, art._selected, correct); }
     haptic(14);
   }
   function mark(t) { var s = el("span", "mk", t); return s; }
+
+  function resetCard(art) {
+    art._revealed = false;
+    art._selected = {};
+    Array.prototype.forEach.call(art.querySelectorAll(".chip"), function (chip) {
+      chip.disabled = false;
+      chip.classList.remove("selected", "is-correct", "is-close", "is-wrong", "is-missed");
+      chip.setAttribute("aria-pressed", "false");
+      Array.prototype.forEach.call(chip.querySelectorAll(".mk"), function (m) { m.remove(); });
+    });
+    var rv = art.querySelector(".reveal"); if (rv) { rv.hidden = true; rv.innerHTML = ""; }
+    var grade = art.querySelector(".grade"); if (grade) grade.hidden = true;
+    var retry = art.querySelector(".retry-btn"); if (retry) retry.hidden = true;
+    var rb = art.querySelector(".reveal-btn"); if (rb) rb.hidden = false;
+    art.classList.remove("revealed");
+    haptic(8);
+  }
 
   function buildRevealBody(card, selected, relatedToCorrect) {
     var frag = document.createDocumentFragment();
@@ -480,10 +533,12 @@
   function syncSheet() {
     setSeg("mode", state.settings.mode);
     setSeg("difficulty", state.settings.difficulty);
+    setSeg("order", state.settings.order);
     setSeg("theme", state.settings.theme);
     $("goalInput").value = state.settings.goal;
     $("reduceMotion").checked = state.settings.reduceMotion;
     $("showTitles").checked = state.settings.showTitles;
+    $("showExample").checked = state.settings.showExample;
   }
   function setSeg(group, val) {
     var segs = document.querySelectorAll('.seg[data-group="' + group + '"] button');
@@ -534,6 +589,8 @@
     else if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); var prev = active.previousElementSibling; if (prev) prev.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" }); }
     else if (e.key === "Enter") { e.preventDefault(); if (active._revealed) advance(active); else reveal(active); }
     else if (e.key === "s") { var sb = active.querySelector('.rail-btn[aria-label="Save"]'); if (sb) sb.click(); }
+    else if (e.key === "r") { resetCard(active); }
+    else if (e.key === "e") { var et = active.querySelector(".example-toggle"); if (et) et.click(); }
     else if (/^[1-9]$/.test(e.key)) { var chips = active.querySelectorAll(".chip"); var i = parseInt(e.key, 10) - 1; if (chips[i]) chips[i].click(); }
   });
   function currentCard() {
@@ -559,6 +616,7 @@
 
     wireSeg("mode", function (v) { state.settings.mode = v; save(); buildFeed(); closeSheet(); });
     wireSeg("difficulty", function (v) { state.settings.difficulty = v; save(); buildFeed(); });
+    wireSeg("order", function (v) { state.settings.order = v; save(); buildFeed(); });
     wireSeg("theme", function (v) { state.settings.theme = v; applyTheme(v); save(); });
 
     $("goalInput").addEventListener("change", function () {
@@ -567,6 +625,7 @@
     });
     $("reduceMotion").addEventListener("change", function () { state.settings.reduceMotion = this.checked; applyMotion(); save(); });
     $("showTitles").addEventListener("change", function () { state.settings.showTitles = this.checked; save(); buildFeed(); });
+    $("showExample").addEventListener("change", function () { state.settings.showExample = this.checked; save(); buildFeed(); });
     $("installBtn").addEventListener("click", function () {
       if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; $("installBtn").hidden = true; }
     });

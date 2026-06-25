@@ -192,6 +192,28 @@ body {
 }
 .prompt .title-reveal { display: block; margin-top: 12px; font-size: .9rem; font-weight: 700; color: var(--brand-solid); letter-spacing: 0; }
 
+/* example (input/output) */
+.example-wrap { margin-top: 16px; }
+.example-toggle {
+  -webkit-tap-highlight-color: transparent;
+  font: inherit; font-size: .82rem; font-weight: 700; color: var(--ink-dim);
+  background: rgba(255,255,255,.06); border: 1px solid var(--glass-brd);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border-radius: var(--r-pill); padding: 8px 14px; cursor: pointer;
+  transition: transform .12s ease, color .2s ease;
+}
+.example-toggle:active { transform: scale(.96); }
+.example {
+  margin-top: 10px; padding: 13px 15px; border-radius: 16px;
+  background: rgba(255,255,255,.05); border: 1px solid var(--glass-brd);
+  animation: revealUp .3s ease both;
+}
+.ex-row { display: flex; gap: 10px; align-items: baseline; margin-bottom: 6px; }
+.ex-row:last-child { margin-bottom: 0; }
+.ex-k { flex: 0 0 50px; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); padding-top: 2px; }
+.ex-v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; color: var(--ink); word-break: break-word; }
+.ex-note { font-size: .82rem; color: var(--ink-faint); margin-top: 4px; }
+
 /* ===================== answer area ===================== */
 .answer { display: flex; flex-direction: column; gap: 12px; }
 .ask { font-size: .92rem; font-weight: 700; color: var(--ink-dim); }
