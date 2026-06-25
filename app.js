@@ -7,6 +7,7 @@
 (function () {
   "use strict";
 
+  var APP_VERSION = "2026-06-25b";
   var DATA = window.DSA_DATA || { cards: [], patternPool: [] };
   var CARDS = DATA.cards || [];
   var POOL = DATA.patternPool || [];
@@ -629,6 +630,7 @@
     applyTheme(state.settings.theme);
     applyMotion();
     updateHud();
+    var av = $("appVersion"); if (av) av.textContent = "DSA Shorts · build " + APP_VERSION;
 
     $("settingsBtn").addEventListener("click", openSheet);
     $("scrim").addEventListener("click", closeSheet);

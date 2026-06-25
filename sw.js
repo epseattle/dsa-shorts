@@ -1,6 +1,6 @@
 /* DSA Shorts service worker — offline app shell.
    Bump CACHE on each deploy to invalidate old assets. */
-const CACHE = "dsa-shorts-v4";
+const CACHE = "dsa-shorts-v5";
 const ASSETS = [
   "./",
   "./index.html",
