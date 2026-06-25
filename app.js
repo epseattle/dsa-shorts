@@ -49,7 +49,7 @@
       settings: {
         mode: "active", difficulty: "all", order: "smart", theme: "auto",
         reduceMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-        showTitles: false, showExample: false, goal: 20
+        showTitles: false, showExample: true, goal: 20
       },
       coachSeen: false
     };
@@ -154,24 +154,23 @@
     var art = el("article", "card");
     art.dataset.diff = card.difficulty;
     art.dataset.slug = card.slug;
-    art._card = card; art._selected = {}; art._revealed = false; art._counted = false;
+    art._card = card; art._selected = {}; art._revealed = false; art._counted = false; art._mode = mode;
 
-    art.appendChild(el("div", "card-glow"));
+    var scroll = el("div", "card-scroll");
 
     var pill = el("div", "diff-pill");
     pill.appendChild(el("span", null, card.difficulty));
     pill.appendChild(el("span", "num", " · #" + card.num));
-    art.appendChild(pill);
+    scroll.appendChild(pill);
 
     var pw = el("div", "prompt-wrap");
-    pw.appendChild(el("div", "kicker", "Which data structure / algorithm fits?"));
     var prompt = el("p", "prompt", card.paraphrase);
     if (state.settings.showTitles) {
       prompt.appendChild(el("span", "title-reveal", card.title + " · #" + card.num));
     }
     pw.appendChild(prompt);
     if (card.example) pw.appendChild(buildExample(card));
-    art.appendChild(pw);
+    scroll.appendChild(pw);
 
     var ans = el("div", "answer");
     if (mode !== "passive") {
@@ -191,16 +190,15 @@
       });
       ans.appendChild(chips);
 
-      if (mode === "active") {
-        var rb = el("button", "btn block reveal-btn", "Reveal answer");
-        rb.type = "button";
-        rb.addEventListener("click", function () { reveal(art); });
-        ans.appendChild(rb);
-      }
+      var rb = el("button", "btn block reveal-btn", "Reveal answer");
+      rb.type = "button";
+      if (mode === "single") rb.hidden = true;
+      rb.addEventListener("click", function () { toggleReveal(art); });
+      ans.appendChild(rb);
     } else {
       var rb2 = el("button", "btn ghost block reveal-btn", "Tap to reveal");
       rb2.type = "button";
-      rb2.addEventListener("click", function () { reveal(art); });
+      rb2.addEventListener("click", function () { toggleReveal(art); });
       ans.appendChild(rb2);
     }
 
@@ -220,24 +218,23 @@
     retry.addEventListener("click", function () { resetCard(art); });
     ans.appendChild(retry);
 
-    art.appendChild(ans);
+    scroll.appendChild(ans);
 
     var hint = el("div", "swipe-hint");
     hint.appendChild(el("span", "chev", "⌃"));
     hint.appendChild(document.createTextNode("Swipe up for next"));
-    art.appendChild(hint);
+    scroll.appendChild(hint);
+    art.appendChild(scroll);
 
     // right action rail
     var rail = el("nav", "rail"); rail.setAttribute("aria-label", "Card actions");
     var saveBtn = railBtn("🔖", "Save");
     if (state.saved[card.slug]) saveBtn.classList.add("on");
     saveBtn.addEventListener("click", function () { onSave(card, saveBtn); });
-    var masterBtn = railBtn("✅", "Mastered");
-    masterBtn.addEventListener("click", function () { onMaster(card, masterBtn); });
     var lc = el("a", "rail-btn"); lc.href = url(card.slug); lc.target = "_blank"; lc.rel = "noopener";
     lc.setAttribute("aria-label", "Open on LeetCode");
-    lc.appendChild(document.createTextNode("↗")); lc.appendChild(el("span", null, "LeetCode"));
-    rail.appendChild(saveBtn); rail.appendChild(masterBtn); rail.appendChild(lc);
+    lc.appendChild(document.createTextNode("↗"));
+    rail.appendChild(saveBtn); rail.appendChild(lc);
     art.appendChild(rail);
 
     return art;
@@ -246,7 +243,6 @@
     var b = el("button", "rail-btn"); b.type = "button";
     b.setAttribute("aria-label", label);
     b.appendChild(document.createTextNode(icon));
-    b.appendChild(el("span", null, label));
     return b;
   }
 
@@ -283,7 +279,7 @@
     var label = chip.dataset.val;
     if (state.settings.mode === "single") {
       art._selected = {}; art._selected[label] = true;
-      reveal(art);
+      doReveal(art);
       return;
     }
     var on = !art._selected[label];
@@ -294,7 +290,7 @@
     haptic(8);
   }
 
-  function reveal(art) {
+  function doReveal(art) {
     if (art._revealed) return;
     art._revealed = true;
     var card = art._card;
@@ -317,17 +313,30 @@
       }
     });
 
-    art.querySelector(".reveal").appendChild(buildRevealBody(card, art._selected, relatedToCorrect));
-    art.querySelector(".reveal").hidden = false;
-    var rb = art.querySelector(".reveal-btn"); if (rb) rb.hidden = true;
+    var panel = art.querySelector(".reveal");
+    panel.innerHTML = "";
+    panel.appendChild(buildRevealBody(card, art._selected, relatedToCorrect));
+    panel.hidden = false;
     art.querySelector(".grade").hidden = false;
     var retryBtn = art.querySelector(".retry-btn"); if (retryBtn) retryBtn.hidden = false;
+    var rb = art.querySelector(".reveal-btn"); if (rb) { rb.hidden = false; rb.textContent = "Hide explanation"; }
+    var exBox = art.querySelector(".example"), exTog = art.querySelector(".example-toggle");
+    if (exBox && !exBox.hidden) { exBox.hidden = true; if (exTog) { exTog.setAttribute("aria-expanded", "false"); exTog.textContent = "＋ Show example"; } }
     art.classList.add("revealed");
+    art.classList.remove("collapsed");
 
     if (!art._counted) { art._counted = true; registerAnswer(card, art._selected, correct); }
     haptic(14);
   }
   function mark(t) { var s = el("span", "mk", t); return s; }
+
+  function toggleReveal(art) {
+    if (!art._revealed) { doReveal(art); return; }
+    var collapsed = art.classList.toggle("collapsed");
+    var panel = art.querySelector(".reveal"); if (panel) panel.hidden = collapsed;
+    var grade = art.querySelector(".grade"); if (grade) grade.hidden = collapsed;
+    var rb = art.querySelector(".reveal-btn"); if (rb) rb.textContent = collapsed ? "Show explanation" : "Hide explanation";
+  }
 
   function resetCard(art) {
     art._revealed = false;
@@ -341,8 +350,9 @@
     var rv = art.querySelector(".reveal"); if (rv) { rv.hidden = true; rv.innerHTML = ""; }
     var grade = art.querySelector(".grade"); if (grade) grade.hidden = true;
     var retry = art.querySelector(".retry-btn"); if (retry) retry.hidden = true;
-    var rb = art.querySelector(".reveal-btn"); if (rb) rb.hidden = false;
-    art.classList.remove("revealed");
+    var rb = art.querySelector(".reveal-btn");
+    if (rb) { rb.textContent = art._mode === "passive" ? "Tap to reveal" : "Reveal answer"; rb.hidden = (art._mode === "single"); }
+    art.classList.remove("revealed", "collapsed");
     haptic(8);
   }
 
@@ -519,7 +529,7 @@
       var idx = Array.prototype.indexOf.call(feed.children, art);
       if (idx >= feed.children.length - 3) appendCards(3);
       if (state.settings.mode === "passive" && !art._revealed) {
-        setTimeout(function () { if (!art._revealed) reveal(art); }, 480);
+        setTimeout(function () { if (!art._revealed) doReveal(art); }, 480);
       }
     });
   }, { root: feed, threshold: [0.6] });
@@ -573,10 +583,20 @@
     if (ios && !standalone) $("iosHint").hidden = false;
   }
   function registerSW() {
-    if ("serviceWorker" in navigator) {
+    if (!("serviceWorker" in navigator)) return;
+    // Only use a service worker on the deployed HTTPS site. On http/localhost
+    // previews, proactively remove any stale worker so updated files always load.
+    if (location.protocol === "https:") {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js").catch(function () {});
+        navigator.serviceWorker.register("sw.js").then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
       });
+      var refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (refreshing) return; refreshing = true; location.reload();
+      });
+    } else {
+      navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+      if (window.caches && caches.keys) { caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {}); }
     }
   }
 
@@ -587,7 +607,7 @@
     if (!active) return;
     if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); advance(active); }
     else if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); var prev = active.previousElementSibling; if (prev) prev.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" }); }
-    else if (e.key === "Enter") { e.preventDefault(); if (active._revealed) advance(active); else reveal(active); }
+    else if (e.key === "Enter") { e.preventDefault(); if (active._revealed) advance(active); else doReveal(active); }
     else if (e.key === "s") { var sb = active.querySelector('.rail-btn[aria-label="Save"]'); if (sb) sb.click(); }
     else if (e.key === "r") { resetCard(active); }
     else if (e.key === "e") { var et = active.querySelector(".example-toggle"); if (et) et.click(); }

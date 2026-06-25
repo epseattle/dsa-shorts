@@ -1,6 +1,6 @@
 /* DSA Shorts service worker — offline app shell.
    Bump CACHE on each deploy to invalidate old assets. */
-const CACHE = "dsa-shorts-v2";
+const CACHE = "dsa-shorts-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -32,31 +32,23 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
-
-  // App navigations: network-first, fall back to cached shell (offline support).
-  if (req.mode === "navigate") {
-    e.respondWith(
-      fetch(req).catch(() => caches.match("./index.html", { ignoreSearch: true }))
-    );
-    return;
-  }
-
-  // Same-origin assets: stale-while-revalidate.
   const url = new URL(req.url);
-  if (url.origin === self.location.origin) {
-    e.respondWith(
-      caches.match(req).then((cached) => {
-        const network = fetch(req)
-          .then((res) => {
-            if (res && res.status === 200) {
-              const copy = res.clone();
-              caches.open(CACHE).then((c) => c.put(req, copy));
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || network;
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first so updates are picked up immediately when online;
+  // fall back to cache (and the app shell) when offline.
+  e.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
       })
-    );
-  }
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true })
+          .then((cached) => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
+      )
+  );
 });
