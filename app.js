@@ -568,7 +568,7 @@
     else light = matchMedia("(prefers-color-scheme: light)").matches;
     if (light) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme");
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", light ? "#eef0f7" : "#07070d");
+    if (meta) meta.setAttribute("content", light ? "#eef0f7" : "#0a0c11");
   }
   function applyMotion() { document.documentElement.classList.toggle("reduce-motion", state.settings.reduceMotion); }
 
